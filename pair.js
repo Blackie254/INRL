@@ -1,7 +1,7 @@
 import express from 'express';
 import fs from 'fs';
 import pino from 'pino';
-import { makeWASocket, useMultiFileAuthState, fetchLatestBaileysVersion, delay, makeCacheableSignalKeyStore, Browsers } from '@whiskeysockets/baileys';
+import { makeWASocket, useMultiFileAuthState, fetchLatestBaileysVersion, fetchLatestWaWebVersion, delay, makeCacheableSignalKeyStore, Browsers } from '@whiskeysockets/baileys';
 import { saveSession } from './db.js';
 
 const router = express.Router();
@@ -24,7 +24,13 @@ router.get('/', async (req, res) => {
   let codeRequested = false;
 
   async function initiateSession() {
-    const { version } = await fetchLatestBaileysVersion();
+    let version;
+try {
+  const live = await fetchLatestWaWebVersion();
+  version = live.version;
+} catch {
+  version = (await fetchLatestBaileysVersion()).version;
+}
     const { state, saveCreds } = await useMultiFileAuthState(dirs);
     try {
       const sock = makeWASocket({
