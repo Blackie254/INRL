@@ -2,7 +2,7 @@ import express from 'express';
 import fs from 'fs';
 import pino from 'pino';
 import QRCode from 'qrcode';
-import { makeWASocket, useMultiFileAuthState, delay, fetchLatestBaileysVersion, makeCacheableSignalKeyStore, Browsers } from '@whiskeysockets/baileys';
+import { makeWASocket, useMultiFileAuthState, delay, fetchLatestBaileysVersion, fetchLatestWaWebVersion, makeCacheableSignalKeyStore, Browsers } from '@whiskeysockets/baileys';
 import { saveSession } from './db.js';
 
 const router = express.Router();
@@ -27,7 +27,7 @@ router.get('/', async (req, res) => {
   const MAX_RETRIES = 3;
 
   async function initiateSession() {
-    const { version } = await fetchLatestBaileysVersion();   
+    const { version } = await fetchLatestWaWebVersion();   
     const { state, saveCreds } = await useMultiFileAuthState(dirs);
     try {
       const logger = pino({ level: 'silent' });
