@@ -24,13 +24,13 @@ router.get('/', async (req, res) => {
   let codeRequested = false;
 
   async function initiateSession() {
-    let version;
-try {
-  const live = await fetchLatestWaWebVersion();
-  version = live.version;
-} catch {
-  version = (await fetchLatestBaileysVersion()).version;
-}
+            let version;
+        try {
+            ({ version } = await fetchLatestWaWebVersion());
+        } catch {
+            ({ version } = await fetchLatestBaileysVersion());
+        }
+        console.log('[PAIR] WhatsApp version ' + version.join('.'));
     const { state, saveCreds } = await useMultiFileAuthState(dirs);
     try {
       const sock = makeWASocket({
