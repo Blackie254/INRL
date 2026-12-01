@@ -12,7 +12,7 @@
     "start": "node index.js"
   },
   "dependencies": {
-    "@whiskeysockets/baileys": "npm:baileys@6.7.24",
+    "@whiskeysockets/baileys": "npm:wileys",
     "@hapi/boom": "^10.0.0",
     "awesome-phonenumber": "^2.64.0",
     "body-parser": "^1.20.1",
