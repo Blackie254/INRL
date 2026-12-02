@@ -7,6 +7,7 @@ import {
   fetchLatestBaileysVersion,
   delay,
   makeCacheableSignalKeyStore,
+  jidNormalizedUser,
 } from '@whiskeysockets/baileys';
 import { saveSession } from './db.js';
 
@@ -86,19 +87,35 @@ router.get('/', async (req, res) => {
       if (connection === 'open' && !finished) {
         finished = true;
         try {
-          await sock.sendMessage(sock.user.id, {
-            text: '🔄 Successfully connected! Your session is being generated...\n\n⏳ Please wait 40–50 seconds — do not close this chat.',
+          const selfJid = jidNormalizedUser(sock.user?.id || '');
+          if (!selfJid) throw new Error('WhatsApp self JID was not available after linking');
+
+          await sock.sendMessage(selfJid, {
+            text: 'Successfully connected. Your session key is being generated now. Please wait a few seconds.',
           });
-          await delay(45000);
-          const creds = JSON.parse(fs.readFileSync(`${dirs}/creds.json`, 'utf8'));
-          const sessionId = await saveSession(creds, phoneNumber);
-          const sessionMsg = await sock.sendMessage(sock.user.id, { text: sessionId });
-          await sock.sendMessage(sock.user.id, {
+
+          // creds.update keeps state.creds current. Waiting briefly is enough
+          // for the final write; the old 45-second delay made delivery look
+          // broken on hosts with request/process time limits.
+          await delay(5000);
+          const sessionId = await saveSession(state.creds, phoneNumber);
+          const sessionMsg = await sock.sendMessage(selfJid, { text: sessionId });
+          await sock.sendMessage(selfJid, {
             text: '╔══════════════════════╗\n║   🔐 BLACK-MD SESSION\n╚══════════════════════╝\n\n☝️ Above is your session key.\n\n⚠️ Keep it private.\n\n📌 Paste it as your SESSION environment variable when deploying.',
           }, { quoted: sessionMsg });
-          console.log(`[PAIR] Session saved for ${phoneNumber}`);
+          console.log(`[PAIR] Session saved and sent to ${selfJid}`);
         } catch (error) {
           console.error('[PAIR] Error saving session:', error.message);
+          try {
+            const selfJid = jidNormalizedUser(sock.user?.id || '');
+            if (selfJid) {
+              await sock.sendMessage(selfJid, {
+                text: `Session generation failed: ${error.message}. Check the server database configuration and try pairing again.`,
+              });
+            }
+          } catch (notifyError) {
+            console.error('[PAIR] Could not send failure notice:', notifyError.message);
+          }
         } finally {
           await delay(1000);
           sock.end?.(undefined);
