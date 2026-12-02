@@ -1,5 +1,6 @@
 import pg from 'pg';
 import crypto from 'crypto';
+import { BufferJSON } from '@whiskeysockets/baileys';
 
 const { Pool } = pg;
 
@@ -28,7 +29,7 @@ export async function saveSession(creds, phone = 'qr') {
     try {
       await pool.query(
         'INSERT INTO sessions (session_key, creds, phone) VALUES ($1, $2, $3)',
-        [sessionKey, JSON.stringify(creds), phone]
+        [sessionKey, JSON.stringify(creds, BufferJSON.replacer), phone]
       );
       saved = true;
     } catch (e) { /* key collision, retry */ }
