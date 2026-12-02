@@ -12,13 +12,12 @@
     "start": "node index.js"
   },
   "dependencies": {
-    "@whiskeysockets/baileys": "npm:wileys",
+    "@whiskeysockets/baileys": "^7.0.0",
     "@hapi/boom": "^10.0.0",
     "awesome-phonenumber": "^2.64.0",
     "body-parser": "^1.20.1",
     "express": "^4.18.1",
     "pg": "^8.13.3",
-    "jimp": "^0.16.13",
     "pino": "^8.21.0",
     "qrcode": "^1.5.4",
     "dotenv": "^17.3.1",
